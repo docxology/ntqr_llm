@@ -13,12 +13,11 @@ this end to end on real large language models. Three trader "personas"
 (optimistic, neutral, pessimistic), instantiated as system prompts, each make a
 binary `bullish`/`bearish` call on the same {{Q}} market scenarios; we run the
 identical trio through {{N_MODELS_W}} locally-hosted models via Ollama. For each
-model we recover per-persona, per-label accuracy with
+evaluable model we recover per-persona, per-label accuracy with
 `ErrorIndependentEvaluation` (unsupervised) and score it against the authored
 ground truth (supervised), which is used only as a check.
 
-On {{EVAL_MODEL_PHRASE}} ({{EVAL_SET}}), the unsupervised algebra
-{{ABSTRACT_RECOVERY}}. {{ABSTRACT_FAILURE}}
+{{FIG4_SENTENCE}}. {{ABSTRACT_RECOVERY}}. {{ABSTRACT_FAILURE}}
 
 The central, non-obvious result: **inter-judge disagreement does not imply
 evaluability.** {{ABSTRACT_DISAGREEMENT}}. A necessary *per-judge* condition is that every judge varies and answers.
@@ -26,9 +25,10 @@ Passing that screen still requires checking singular moments and physical roots.
 (a judge whose modal-vote fraction reaches 1.0 is a constant classifier; an
 unparseable vote is an abstention) that predicted exactly which models would be
 evaluable, before any solve and without ground truth. This screen identifies a concrete nonidentifying case in the implemented
-algebra; it does not certify an ensemble that passes. A scenario bootstrap puts a 95% CI
-of [{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}] on the recovery MAE (well inside the
-{{FLOOR}} SE reference), and a deterministic synthetic study extends the tests beyond
+algebra; it does not certify an ensemble that passes. The scenario bootstrap for
+`{{BOOT_MODEL}}` gives a 95% recovery-MAE interval of
+[{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}] over {{BOOT_N_SCORED}} of {{BOOT_N}}
+resamples with complete physical recovery. A deterministic synthetic study extends the tests beyond
 {{REAL_MODEL_GENERALIZATION}} — recovery error conditional on complete physical
 support falls like `1/√Q` (slope {{SIM_SLOPE}}, stable across selected ensembles) —
 while mapping two honest limits: the
@@ -471,7 +471,7 @@ evaluation is not merely detecting who is good; it is quantifying who is bad.
 
 ![Recovered vs. authored-truth per-persona, per-label accuracy for `{{BEST_MODEL}}`. Bars track the truth term for term; the answer-key-free algebra recovers even the Pessimist's poor bullish accuracy ({{PESS_TRUE_A}}). Recovery MAE = {{REC_MAE}}.](../../output/figures/best_model_recovery.png){#fig:best-model-recovery width=95%}
 
-![The same recovery as a scatter of recovered vs. true accuracy: points on the diagonal have zero error. For the evaluable model the terms sit near the line (recovery MAE {{REC_MAE}}).](../../output/figures/recovered_vs_true_scatter.png){#fig:recovered-vs-true width=78%}
+![Recovered vs. authored accuracy for each persona and label across all evaluable model matrices. Points on the diagonal have zero recovery error.](../../output/figures/recovered_vs_true_scatter.png){#fig:recovered-vs-true width=78%}
 
 Across the {{N_EVALUABLE_W}} evaluable matrices, recovery MAE spans
 **{{REC_MAE_MIN}}-{{REC_MAE_MAX}}** with median **{{REC_MAE_MEDIAN}}**
@@ -488,18 +488,16 @@ shows how much the unsupervised recovery missed each term by.
 
 ![Validation-only accuracy landscape across evaluable models. The left panel shows supervised true accuracy by model/persona/label; the right panel shows absolute error of the unsupervised recovery for the same terms.](../../output/figures/validation_accuracy_heatmap.png){#fig:validation-accuracy-heatmap width=95%}
 
-**How stable is that number?** The recovery MAE is one figure from one finite
-test, so we bootstrap it: resample the {{Q}} scenarios with replacement and
-re-run the *same* unsupervised solve on each resample ({{BOOT_N}} resamples, no
-new model calls). The point estimate is {{BOOT_POINT_MAE}}, with a 95% bootstrap
-CI of **[{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}]** for the recovery MAE and
-[{{BOOT_PREV_CI_LO}}, {{BOOT_PREV_CI_HI}}] for the prevalence error — the entire
-interval sits well below the {{FLOOR}} binomial SE reference ([@fig:bootstrap-recovery]). In
-{{BOOT_DEGENERATE}} of resamples a persona happened to collapse to a constant
-classifier and the solve was unavailable, a concrete measure of how the
-evaluability condition (not the recovery accuracy) is the fragile part.
+**How stable is that number?** For `{{BOOT_MODEL}}`, we resampled the {{Q}}
+recorded scenarios with replacement and reran the unsupervised solve without
+calling the model. The point estimate is {{BOOT_POINT_MAE}}. Among the
+{{BOOT_N_SCORED}} of {{BOOT_N}} resamples with complete physical recovery, the
+95% bootstrap intervals are **[{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}]** for
+recovery MAE and [{{BOOT_PREV_CI_LO}}, {{BOOT_PREV_CI_HI}}] for prevalence error
+([@fig:bootstrap-recovery]). The other {{BOOT_N_UNAVAILABLE}} resamples did
+not yield complete physical recovery.
 
-![Bootstrap distribution of the unsupervised recovery MAE over {{BOOT_N}} scenario resamples of `{{BEST_MODEL}}`. The point estimate ({{BOOT_POINT_MAE}}) and the 95% CI [{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}] both sit far below the {{FLOOR}} binomial SE reference; {{BOOT_DEGENERATE}} of resamples were degenerate.](../../outputs/validation/render_supporting_figures/bootstrap_recovery_mae.png){#fig:bootstrap-recovery width=90%}
+![Scenario bootstrap of unsupervised recovery MAE for `{{BOOT_MODEL}}`. The plot uses the {{BOOT_N_SCORED}} complete physical recoveries from {{BOOT_N}} resamples and shows a 95% interval of [{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}].](../../outputs/validation/render_supporting_figures/bootstrap_recovery_mae.png){#fig:bootstrap-recovery width=90%}
 
 ## Failure modes: constant classifiers and non-compliance {#sec:failure-modes}
 
@@ -586,10 +584,10 @@ The {{N_EMBEDDED_FIGURES_W}} embedded figures tell the paper's arc in one pass.
 unsupervised solve, and authored truth enters only for validation.
 [@fig:disagreement-vs-evaluability] is the thesis: evaluability separates along
 the per-judge-variation axis, not the disagreement axis.
-[@fig:best-model-recovery] and [@fig:recovered-vs-true] are the recovery result:
-for the best evaluable model, recovered and true accuracies track each other
-term for term (recovery MAE {{REC_MAE}}), while [@fig:recovery-mae-scorecard]
-shows where every evaluable model sits. [@fig:evaluability-diagnostic] is the mechanism:
+[@fig:best-model-recovery] shows the individual accuracy terms for
+`{{BEST_MODEL}}`, with a recovery MAE of {{REC_MAE}}.
+[@fig:recovered-vs-true] and [@fig:recovery-mae-scorecard] show recovery across
+the evaluable matrices. [@fig:evaluability-diagnostic] is the mechanism:
 the red 1.0 bars are exactly the judges that broke the algebra.
 The scorecard headline is: {{FIG4_SENTENCE}}. Each
 figure ships a `<stem>.data.json` sidecar carrying its exact series and
@@ -604,7 +602,7 @@ a usable response matrix; the remaining simulation figures extend the same
 logic through deterministic simulation, bootstrap uncertainty, the tie-break
 boundary, and the EI-vs-MV trade-off.
 
-![Scorecard: unsupervised recovery MAE for each evaluable model (lower is better), drawn against the "excellent" ({{EXCELLENT}}) and sampling-noise-floor ({{FLOOR}}) reference lines. {{FIG4_SENTENCE}}.](../../output/figures/recovery_mae_by_model.png){#fig:recovery-mae-scorecard width=90%}
+![Unsupervised recovery MAE by evaluable model, with reference lines at {{EXCELLENT}} and at the descriptive binomial SE scale of {{FLOOR}}. {{FIG4_SENTENCE}}.](../../output/figures/recovery_mae_by_model.png){#fig:recovery-mae-scorecard width=90%}
 
 ## Synthetic validation: recovery scaling and the alarm's blind spot {#sec:synthetic-validation}
 
@@ -781,11 +779,11 @@ to the corresponding recorded vote file.
 
 # Discussion {#sec:discussion}
 
-**What this shows.** On real, contemporary LLM-persona ensembles that satisfy
-the evaluability condition, {{DISCUSSION_RECOVERY_CLAIM}}. That is the positive
-existence result: the NTQR logic is not only theoretically universal but
-operationally effective on real model vote matrices, while still refusing to
-solve a matrix whose judges carry no variation signal.
+**What this shows.** On the best-scoring recorded matrix, `{{BEST_MODEL}}`,
+{{DISCUSSION_RECOVERY_CLAIM}}. The ranking in [@tbl:recovery-ranking] reports
+how recovery error varied across the evaluable matrices. The
+constant-classifier case exposed a concrete failure of identification in the
+same sweep.
 
 **How it fits the literature.** The result is complementary to crowdsourcing,
 weak-supervision, and LLM-as-judge measurement-error methods rather than a
@@ -837,10 +835,10 @@ ensembles.
 **Limitations (and what would falsify the claims).**
 
 - **Single run, single test.** `T = {{T}}`, `Q = {{Q}}` — {{SAMPLING_LIMITATION}}
-  Decoding is fixed, but the scenario set is itself a finite sample, so
-  [@sec:recovery-result] bootstraps over it: the recovery MAE carries a 95% CI of
-  [{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}] and {{BOOT_DEGENERATE}} of resamples are
-  degenerate — the test-draw uncertainty this limitation flags, now quantified.
+  The bootstrap in [@sec:recovery-result] resamples the fixed recorded votes
+  for `{{BOOT_MODEL}}`. Its 95% recovery-MAE interval
+  [{{BOOT_MAE_CI_LO}}, {{BOOT_MAE_CI_HI}}] is conditional on the
+  {{BOOT_N_SCORED}} resamples with complete physical recovery.
 - **Recovery needs clearly-better-than-random judges.** The two-solution
   tie-break ([@sec:tie-break]) assumes the ensemble beats random;
   [@sec:tiebreak-boundary] shows it stays exact down to accuracy
@@ -949,7 +947,7 @@ below is specified as **claim -> encoding -> reference lines -> data source**.
 - `fig:recovery-mae-scorecard` (`recovery_mae_by_model.png`;
   `recovery_mae_by_model.data.json`) supports [@sec:figure-suite]. It shows
   recovery MAE per evaluable model against the {{EXCELLENT}} "excellent" and
-  {{FLOOR}} sampling-noise reference lines.
+  {{FLOOR}} binomial SE reference lines.
 - `fig:synthetic-convergence` (`synthetic_convergence.png`;
   `synthetic_convergence.data.json`) supports [@sec:synthetic-validation]. It
   plots conditional recovery error against test size on log-log axes, with
@@ -961,8 +959,9 @@ below is specified as **claim -> encoding -> reference lines -> data source**.
   structure, with the `D = 0` alarm threshold.
 - `fig:bootstrap-recovery` (`bootstrap_recovery_mae.png`;
   `bootstrap_recovery_mae.data.json`) supports [@sec:recovery-result]. It shows
-  {{BOOT_N}} scenario-resampled recovery-MAE draws, with the point estimate, 95%
-  CI, and {{FLOOR}} binomial SE reference.
+  {{BOOT_N_SCORED}} complete physical recoveries from {{BOOT_N}} scenario
+  resamples of `{{BOOT_MODEL}}`, with the point estimate, 95% CI, and
+  {{FLOOR}} binomial SE reference.
 - `fig:synthetic-tiebreak` (`synthetic_tiebreak.png`;
   `synthetic_tiebreak.data.json`) supports [@sec:tiebreak-boundary]. It shows
   catastrophic mirror-selection and prevalence error as judge accuracy approaches

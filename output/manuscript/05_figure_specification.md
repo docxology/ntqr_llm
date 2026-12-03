@@ -51,7 +51,7 @@ below is specified as **claim -> encoding -> reference lines -> data source**.
 - `fig:recovery-mae-scorecard` (`recovery_mae_by_model.png`;
   `recovery_mae_by_model.data.json`) supports [@sec:figure-suite]. It shows
   recovery MAE per evaluable model against the 0.05 "excellent" and
-  0.102 sampling-noise reference lines.
+  0.102 binomial SE reference lines.
 - `fig:synthetic-convergence` (`synthetic_convergence.png`;
   `synthetic_convergence.data.json`) supports [@sec:synthetic-validation]. It
   plots conditional recovery error against test size on log-log axes, with
@@ -63,8 +63,9 @@ below is specified as **claim -> encoding -> reference lines -> data source**.
   structure, with the `D = 0` alarm threshold.
 - `fig:bootstrap-recovery` (`bootstrap_recovery_mae.png`;
   `bootstrap_recovery_mae.data.json`) supports [@sec:recovery-result]. It shows
-  2000 scenario-resampled recovery-MAE draws, with the point estimate, 95%
-  CI, and 0.102 binomial SE reference.
+  1958 complete physical recoveries from 2000 scenario
+  resamples of `mistral:latest`, with the point estimate, 95% CI, and
+  0.102 binomial SE reference.
 - `fig:synthetic-tiebreak` (`synthetic_tiebreak.png`;
   `synthetic_tiebreak.data.json`) supports [@sec:tiebreak-boundary]. It shows
   catastrophic mirror-selection and prevalence error as judge accuracy approaches

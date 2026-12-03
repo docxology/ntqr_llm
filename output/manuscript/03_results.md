@@ -2,7 +2,7 @@
 
 ## Unsupervised recovery works when the ensemble is well-behaved {#sec:recovery-result}
 
-Among five evaluable models, mistral:latest recovered the authored truth most closely. Its unsupervised recovery tracked the authored truth to a mean absolute error of 0.012, within the 0.102 sampling-noise floor:
+Among five evaluable models, mistral:latest recovered the authored truth most closely. Its unsupervised recovery tracked the authored truth to a mean absolute error of 0.012, at or below the 0.102 binomial SE reference:
 
 | Persona | Label | True | Recovered | Abs. error |
 |---|---|---|---|---|
@@ -25,11 +25,11 @@ The most striking row is the Pessimist on label `a`: the pessimist was genuinely
 when the facts were clearly bullish), and the unsupervised algebra recovered that
 poor accuracy as 0.59 (against a true 0.57) — **with no answer key**. Unsupervised
 evaluation is not merely detecting who is good; it is quantifying who is bad.
- At temperature 0.1 the recovery is close but not exact (recovery MAE 0.012, within the 0.102 sampling-noise floor); §3.5 and the limitations frame this as one stochastic draw, not a general guarantee.
+ At temperature 0.1 the recovery is close but not exact (recovery MAE 0.012, at or below the 0.102 binomial SE reference); §3.5 and the limitations frame this as one stochastic draw, not a general guarantee.
 
 ![Recovered vs. authored-truth per-persona, per-label accuracy for `mistral:latest`. Bars track the truth term for term; the answer-key-free algebra recovers even the Pessimist's poor bullish accuracy (0.57). Recovery MAE = 0.012.](../figures/best_model_recovery.png){#fig:best-model-recovery width=95%}
 
-![The same recovery as a scatter of recovered vs. true accuracy: points on the diagonal have zero error. For the evaluable model the terms sit near the line (recovery MAE 0.012).](../figures/recovered_vs_true_scatter.png){#fig:recovered-vs-true width=78%}
+![Recovered vs. authored accuracy for each persona and label across all evaluable model matrices. Points on the diagonal have zero recovery error.](../figures/recovered_vs_true_scatter.png){#fig:recovered-vs-true width=78%}
 
 Across the five evaluable matrices, recovery MAE spans
 **0.012-0.054** with median **0.024**
@@ -52,18 +52,16 @@ shows how much the unsupervised recovery missed each term by.
 
 ![Validation-only accuracy landscape across evaluable models. The left panel shows supervised true accuracy by model/persona/label; the right panel shows absolute error of the unsupervised recovery for the same terms.](../figures/validation_accuracy_heatmap.png){#fig:validation-accuracy-heatmap width=95%}
 
-**How stable is that number?** The recovery MAE is one figure from one finite
-test, so we bootstrap it: resample the 64 scenarios with replacement and
-re-run the *same* unsupervised solve on each resample (2000 resamples, no
-new model calls). The point estimate is 0.012, with a 95% bootstrap
-CI of **[0.000, 0.038]** for the recovery MAE and
-[0.000, 0.047] for the prevalence error — the entire
-interval sits well below the 0.102 binomial SE reference ([@fig:bootstrap-recovery]). In
-2% of resamples a persona happened to collapse to a constant
-classifier and the solve was unavailable, a concrete measure of how the
-evaluability condition (not the recovery accuracy) is the fragile part.
+**How stable is that number?** For `mistral:latest`, we resampled the 64
+recorded scenarios with replacement and reran the unsupervised solve without
+calling the model. The point estimate is 0.012. Among the
+1958 of 2000 resamples with complete physical recovery, the
+95% bootstrap intervals are **[0.000, 0.038]** for
+recovery MAE and [0.000, 0.047] for prevalence error
+([@fig:bootstrap-recovery]). The other 42 resamples did
+not yield complete physical recovery.
 
-![Bootstrap distribution of the unsupervised recovery MAE over 2000 scenario resamples of `mistral:latest`. The point estimate (0.012) and the 95% CI [0.000, 0.038] both sit far below the 0.102 binomial SE reference; 2% of resamples were degenerate.](../figures/bootstrap_recovery_mae.png){#fig:bootstrap-recovery width=90%}
+![Scenario bootstrap of unsupervised recovery MAE for `mistral:latest`. The plot uses the 1958 complete physical recoveries from 2000 resamples and shows a 95% interval of [0.000, 0.038].](../figures/bootstrap_recovery_mae.png){#fig:bootstrap-recovery width=90%}
 
 ## Failure modes: constant classifiers and non-compliance {#sec:failure-modes}
 
@@ -183,12 +181,12 @@ The 17 embedded figures tell the paper's arc in one pass.
 unsupervised solve, and authored truth enters only for validation.
 [@fig:disagreement-vs-evaluability] is the thesis: evaluability separates along
 the per-judge-variation axis, not the disagreement axis.
-[@fig:best-model-recovery] and [@fig:recovered-vs-true] are the recovery result:
-for the best evaluable model, recovered and true accuracies track each other
-term for term (recovery MAE 0.012), while [@fig:recovery-mae-scorecard]
-shows where every evaluable model sits. [@fig:evaluability-diagnostic] is the mechanism:
+[@fig:best-model-recovery] shows the individual accuracy terms for
+`mistral:latest`, with a recovery MAE of 0.012.
+[@fig:recovered-vs-true] and [@fig:recovery-mae-scorecard] show recovery across
+the evaluable matrices. [@fig:evaluability-diagnostic] is the mechanism:
 the red 1.0 bars are exactly the judges that broke the algebra.
-The scorecard headline is: the five evaluable models sit at recovery MAE 0.012, within the 0.102 sampling-noise floor. Each
+The scorecard headline is: Recovery MAE ranged from 0.012 to 0.054 across the five evaluable models (median 0.024). Each
 figure ships a `<stem>.data.json` sidecar carrying its exact series and
 thresholds where applicable, so every plotted value is backed by a
 machine-readable number. [@fig:validation-accuracy-heatmap] separates two
@@ -201,7 +199,7 @@ a usable response matrix; the remaining simulation figures extend the same
 logic through deterministic simulation, bootstrap uncertainty, the tie-break
 boundary, and the EI-vs-MV trade-off.
 
-![Scorecard: unsupervised recovery MAE for each evaluable model (lower is better), drawn against the "excellent" (0.05) and sampling-noise-floor (0.102) reference lines. the five evaluable models sit at recovery MAE 0.012, within the 0.102 sampling-noise floor.](../figures/recovery_mae_by_model.png){#fig:recovery-mae-scorecard width=90%}
+![Unsupervised recovery MAE by evaluable model, with reference lines at 0.05 and at the descriptive binomial SE scale of 0.102. Recovery MAE ranged from 0.012 to 0.054 across the five evaluable models (median 0.024).](../figures/recovery_mae_by_model.png){#fig:recovery-mae-scorecard width=90%}
 
 ## Synthetic validation: recovery scaling and the alarm's blind spot {#sec:synthetic-validation}
 

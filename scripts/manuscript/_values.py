@@ -224,7 +224,7 @@ def compute_values(out: Path) -> dict[str, str]:
     v["PREV_ABS_ERR4"] = f4(stats["prevalence_abs_error"])
     v["REC_PREV_FRAC"] = frac(comp["recovered_prevalence_a"])
 
-    # --- sampling-noise floor ---
+    # --- descriptive binomial SE reference ---
     v["FLOOR"] = f3(floor)
     v["FLOOR2"] = f2(floor)
     v["EXCELLENT"] = "0.05"
@@ -259,7 +259,14 @@ def compute_values(out: Path) -> dict[str, str]:
     mae = stats["recovery_mae"]
     within = ""
     if mae is not None and floor is not None and 0 < mae <= floor:
-        within = f", within the {v['FLOOR']} sampling-noise floor"
+        within = f", at or below the {v['FLOOR']} binomial SE reference"
+    v["ABSTRACT_RECOVERY"] = (
+        f"The lowest MAE was **{v['REC_MAE']}** for `{best_model}`, "
+        f"across {v['N_TERMS_W']} per-persona, per-label accuracy terms. "
+        f"In that matrix the unlabeled solve estimated the Pessimist's "
+        f"bullish accuracy at **{v['PESS_REC_A']}** versus **{v['PESS_TRUE_A']}** "
+        "on the authored benchmark"
+    )
     if mae is not None and mae == 0:
         v["RECOVERY_VERB"] = "reproduced the authored truth exactly"
         v["BYLABEL_SUFFIX"] = (
@@ -271,13 +278,6 @@ def compute_values(out: Path) -> dict[str, str]:
             "because this particular vote pattern is almost perfectly "
             "error-independent; §3.5 and the limitations frame exactness as a "
             "property of this data, not a general guarantee."
-        )
-        v["ABSTRACT_RECOVERY"] = (
-            f"recovered every persona accuracy **exactly** -- a mean absolute "
-            f"error of **{v['REC_MAE']}** across all {v['N_TERMS_W']} per-label "
-            f"accuracy terms -- including a persona's genuinely poor bullish "
-            f"accuracy of **{v['PESS_TRUE_A']}**, recovered exactly, with no "
-            "labels"
         )
         v["S3_RECOVERY_QUALIFIER"] = "exact recovery"
         v["S3_RECOVERY_INTERPRETATION"] = (
@@ -304,15 +304,8 @@ def compute_values(out: Path) -> dict[str, str]:
             f"(recovery MAE {v['REC_MAE']}{within}); §3.5 and the limitations "
             "frame this as one stochastic draw, not a general guarantee."
         )
-        v["ABSTRACT_RECOVERY"] = (
-            f"recovered persona accuracies to a mean absolute error of "
-            f"**{v['REC_MAE']}**{within} across all {v['N_TERMS_W']} per-label "
-            f"accuracy terms, with no labels -- including a persona's genuinely "
-            f"poor bullish accuracy of **{v['PESS_TRUE_A']}**, recovered as "
-            f"**{v['PESS_REC_A']}**"
-        )
         v["S3_RECOVERY_QUALIFIER"] = (
-            f"close recovery, within the {v['FLOOR']} sampling-noise floor"
+            f"close recovery, at or below the {v['FLOOR']} binomial SE reference"
             if floor is not None and mae is not None and mae <= floor
             else "close recovery, not exact"
         )
@@ -514,24 +507,6 @@ def compute_values(out: Path) -> dict[str, str]:
             f"{better} estimate was closer to the supervised truth. We report "
             "both so the comparison is visible per run."
         )
-
-    # --- §3.6 figure-4 scorecard sentence (single vs many; how far below floor)
-    n_eval = len(evaluated)
-    eval_word = "single" if n_eval == 1 else _word(n_eval)
-    if ei_mae is not None and floor is not None:
-        if ei_mae == 0:
-            rel = f"far below the {v['FLOOR']} sampling-noise floor"
-        elif ei_mae <= floor:
-            rel = f"within the {v['FLOOR']} sampling-noise floor"
-        else:
-            rel = f"above the {v['FLOOR']} sampling-noise floor"
-    else:
-        rel = "scored against the sampling-noise floor"
-    plural = "model sits" if n_eval == 1 else "models sit"
-    v["FIG4_SENTENCE"] = (
-        f"the {eval_word} evaluable {plural} at recovery MAE {v['REC_MAE']}, "
-        f"{rel}"
-    )
 
     # --- diagnostic ---
     v["DIAG_MATCHED"] = str(diag_block["diagnostic_matched_outcome"]).lower()
@@ -787,6 +762,13 @@ def compute_values(out: Path) -> dict[str, str]:
 
     # ============ TABLE BLOCKS ============
     v.update(_recovery_distribution_values(summary))
+    if len(evaluated) == 1:
+        v["FIG4_SENTENCE"] = f"`{best_model}` had recovery MAE {v['REC_MAE']}"
+    else:
+        v["FIG4_SENTENCE"] = (
+            f"Recovery MAE ranged from {v['REC_MAE_MIN']} to {v['REC_MAE_MAX']} "
+            f"across {v['EVAL_NOUN']} (median {v['REC_MAE_MEDIAN']})"
+        )
     v["TABLE_S3_RECOVERY"] = _s3_recovery_table(comp)
     v["TABLE_RECOVERY_RANKING"] = _recovery_ranking_table(summary)
     v["TABLE_CONSTANTS"] = _constants_table(out, requested, evaluated)
@@ -810,11 +792,10 @@ def compute_values(out: Path) -> dict[str, str]:
     # Worked example: the prevalence algebra run on the best model's REAL votes.
     v.update(_worked_example(out, best_model, comp))
 
-    # Synthetic validation study (deterministic; complements the single real
-    # evaluable model). out = outputs/llm/<study>; the sim lives at outputs/sim/.
+    # out = outputs/llm/<study>; the simulation lives at outputs/sim/.
     sim_root = out.parents[1] / "sim"
     v.update(_simulation_values(sim_root / "synthetic_recovery_study"))
-    # Scenario-bootstrap CI on the real evaluable model's recovery.
+    # Scenario-bootstrap CI for the model named in the retained summary.
     v.update(_bootstrap_values(sim_root / "bootstrap_recovery_ci"))
     validation_root = out.parents[1] / "validation" / "statistical_validation"
     v.update(_validation_values(validation_root))
@@ -1102,7 +1083,10 @@ def _bootstrap_values(boot_dir: Path) -> dict[str, str]:
     mae = summary["recovery_mae"]
     prev = summary["prevalence_abs_error"]
     return {
+        "BOOT_MODEL": str(summary["model"]),
         "BOOT_N": str(summary["n_boot"]),
+        "BOOT_N_SCORED": str(mae["n"]),
+        "BOOT_N_UNAVAILABLE": str(summary["degenerate_count"]),
         "BOOT_POINT_MAE": f3(summary["point_recovery_mae"]),
         "BOOT_MAE_CI_LO": f3(mae["ci_lo"]),
         "BOOT_MAE_CI_HI": f3(mae["ci_hi"]),

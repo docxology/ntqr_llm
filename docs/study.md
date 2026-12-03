@@ -6,7 +6,7 @@ Three trader "personas" (optimist / neutral / pessimist), instantiated as
 versioned system prompts, each make a binary `bullish`/`bearish` call on the
 same 64 market scenarios. We run the identical trio through six locally-hosted
 models via Ollama
-and, for each model, recover per-persona, per-label accuracy with
+and, for each evaluable model vote matrix, recover per-persona, per-label accuracy with
 `ntqr.r2.ErrorIndependentEvaluation` (**unsupervised** — no answer key), scoring
 it against an authored truth used only as a check. The headline, non-obvious
 result: **inter-judge disagreement does not imply evaluability.** What gates a
@@ -31,9 +31,11 @@ and the [manuscript](manuscript/manuscript.md).
 The real recovery ranking is hardened and generalised by deterministic, offline
 checks:
 
-- **A confidence interval on the real number** (manuscript §3.1): bootstrapping
-  the authored scenarios puts a 95% CI on the recovery MAE that sits well inside
-  the sampling-noise floor — the headline is not a lucky single draw.
+- **Recovery ranking and conditional uncertainty** (manuscript §3.1): the
+  cross-model table gives the range of recovery errors and identifies
+  `mistral:latest` as the lowest-error matrix. The scenario bootstrap resamples
+  that model's recorded votes. Its 95% interval uses the resamples with
+  complete physical recovery and quantifies variation under that resampling.
 - **Convergence across many ensembles** (§3.7): over hundreds of synthetic
   error-independent ensembles the recovery error falls like sampling noise
   (`~1/√Q`), with the slope stable across diverse prevalences and accuracies.

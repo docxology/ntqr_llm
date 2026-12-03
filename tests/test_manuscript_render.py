@@ -109,6 +109,35 @@ def test_headline_numbers_match_artifacts():
             ]
         ).lower()
     )
+    recovery_rows = [
+        row for row in summary["ranking_by_recovery_mae"]
+        if row.get("recovery_mae") is not None
+    ]
+    best = min(recovery_rows, key=lambda row: row["recovery_mae"])
+    rendered = {
+        path.stem: " ".join(text.split())
+        for path, text in render.render_all(values=v).items()
+    }
+    abstract = rendered["manuscript"].split("# Introduction", 1)[0]
+    for reader_text in (abstract, rendered["README"]):
+        assert (
+            f"The lowest MAE was **{best['recovery_mae']:.3f}** "
+            f"for `{best['model']}`"
+        ) in reader_text
+        if len(recovery_rows) > 1:
+            highest = max(row["recovery_mae"] for row in recovery_rows)
+            assert (
+                f"Recovery MAE ranged from {best['recovery_mae']:.3f} "
+                f"to {highest:.3f}"
+            ) in reader_text
+    bootstrap = _values._load(
+        OUT.parents[1] / "sim" / "bootstrap_recovery_ci" / "summary.json"
+    )
+    assert f"The scenario bootstrap for `{bootstrap['model']}`" in abstract
+    assert (
+        f"over {bootstrap['recovery_mae']['n']} of {bootstrap['n_boot']} "
+        "resamples with complete physical recovery"
+    ) in abstract
 
 
 def test_convergence_prose_reports_conditional_complete_physical_support():

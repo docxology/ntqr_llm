@@ -3,16 +3,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20498699.svg)](https://doi.org/10.5281/zenodo.20498699)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Can you tell how accurate a group of noisy judges was on a test **without an
-answer key** — using only their votes? **Algebraic evaluation** (the **NTQR**
-logic) says yes: it builds *exact, universal* polynomials that link the observed
-agreements and disagreements of an ensemble to the unknown statistics of its
-correctness, turning evaluation into an inverse problem solved with algebra
-rather than probability. Its distinctive safety value is that it can **warn you
-when an ensemble is not good enough to be evaluated at all**.
+**Algebraic evaluation** uses exact polynomials to link a group's observed
+votes to the unknown accuracy of its judges. Under an error-independence
+model and a justified choice of label orientation, the NTQR solve can
+estimate that accuracy from votes alone.
 
-This project tests that promise end to end on real local large language models,
-and sharpens the warning into a quantitative, label-free diagnostic.
+This study tests the method on recorded votes from local large language
+models. A label-free screen checks vote variation and completeness. A
+separate audit checks whether the solve admits valid probability parameters.
 For publication metadata, the manuscript cites the public
 [NTQR 0.9 release](https://pypi.org/project/ntqr/0.9/) as the package
 authority. See [the migration notes](docs/ntqr09.md) for source provenance and local fixes.
