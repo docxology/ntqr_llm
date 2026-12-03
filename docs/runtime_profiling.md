@@ -9,12 +9,15 @@ actual installed distributions and interpreter build.
 
 ```bash
 uv sync --locked --extra dev
-uv run --no-sync python scripts/profile_runtime.py --output benchmarks/runtime/current.json --sample
+profile_dir=$(mktemp -d)
+uv run --no-sync python scripts/profile_runtime.py --output "$profile_dir/current.json" --sample
 uv run --no-sync python scripts/check_research.py
 uv run --no-sync pytest
 ```
 
-Choose a subset with repeated `--workload NAME` options. Use `--repeats` for a
+The command writes the new report and its figure beside it in the temporary
+directory. Omit `--sample` to run the timing and tracing passes without the
+native sampler. Choose a subset with repeated `--workload NAME` options. Use `--repeats` for a
 bounded timing sample count, and `--compare PATH` for a descriptive comparison
 with a compatible saved report. The CLI fixes an unspecified process hash seed to zero before workloads run.
 Importing the package does not start profiling.

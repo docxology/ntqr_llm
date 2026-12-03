@@ -1,3 +1,7 @@
 # output/manuscript/
 
-Hydrated manuscript sections (`00_abstract.md` … `99_references.md`, `S01_supplemental.md`) plus `config.yaml`, `preamble.md`, `references.bib` rendered from `scripts/manuscript/templates/*.tmpl` by `scripts/manuscript/render.py`.
+The [manuscript bridge](../../scripts/z_generate_manuscript_variables.py)
+projects the [authored templates](../../docs/manuscript/templates/) into
+numbered sections and stages the manuscript config, preamble, and bibliography.
+The [rendering guide](../../docs/rendering_pipeline.md) describes the PDF and
+HTML build.

@@ -104,25 +104,27 @@ cd ../template-render
 git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
 uv sync --locked --no-dev --python 3.14
 
-git clone "$study_root" projects/working/ntqr_llm
+git clone "$study_root" projects/working/ntqr_llm_personas
 (
-  cd projects/working/ntqr_llm
+  cd projects/working/ntqr_llm_personas
   uv sync --locked --extra dev --python 3.14
   uv run --no-sync python scripts/manuscript/render.py --check
   uv run --no-sync python scripts/z_generate_manuscript_variables.py --check
 )
 
-uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/ntqr_llm
-uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/ntqr_llm
+uv run --no-sync python scripts/pipeline/stage_03_render.py \
+  --project working/ntqr_llm_personas --skip-manuscript-hydration
+uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/ntqr_llm_personas
 ```
 
-Stage 03 uses the study's `.venv` to hydrate the numbered manuscript stages
-from checked-in evidence. The outputs are
-`projects/working/ntqr_llm/output/pdf/ntqr_llm_combined.pdf` and
-`projects/working/ntqr_llm/output/web/index.html`. Stage 04 writes a
-validation report and provenance receipt under the same project's
-`output/reports/`. The tracked version PDF retains its original publication
-filename. Check that the combined outputs include the abstract, methods,
+The two source checks verify the numbered manuscript, staged figures, and
+bibliography before Stage 03 renders those retained inputs. Use
+`ntqr_llm_personas` as the actual checkout directory name and the qualified
+project name's final component. Template uses the name to select the combined
+PDF. Stage 03 rebuilds the PDF at `output/pdf/ntqr_llm_personas_combined.pdf`
+and HTML at `output/web/index.html` within that fresh checkout. Stage 04 writes
+the validation report and provenance receipt under `output/reports/`. Check
+that the combined outputs include the abstract, methods,
 results, discussion, figure specifications, supplement, and bibliography,
 with all 17 figure captions and resolved citations.
 

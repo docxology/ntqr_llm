@@ -1,3 +1,6 @@
 # output/
 
-Final deliverables rendered from `outputs/` summaries by `scripts/manuscript/render.py` and `scripts/z_generate_manuscript_variables.py`. Contains `data/` (manuscript variables), `figures/`, `manuscript/`, and `pdf/` (combined PDF). Regenerable — see `../outputs/README.md`.
+The [manuscript bridge](../docs/rendering_pipeline.md) stages the numbered
+sections, figures, and data from the [recorded analysis](../outputs/README.md).
+The pinned Template renderer builds the [combined PDF](pdf/ntqr_llm_personas_combined.pdf)
+from those inputs.
