@@ -9,6 +9,8 @@ the multi-LLM persona pipeline in `scripts/llm/`.
 
 - **[manuscript.md](manuscript.md)** — the paper (Abstract, Introduction,
   contextualized related work, Methods, Results, Discussion, References).
+- **[Combined PDF](../../output/pdf/ntqr_llm_personas_combined.pdf)** — the
+  main-branch reading copy with the supplement and bibliography.
 - **[supplemental.md](supplemental.md)** — tie-break derivation, full per-model
   vote tables, per-persona recovery, the scenario list, reproduction commands,
   and the evaluability-diagnostic definition.
@@ -27,12 +29,11 @@ the multi-LLM persona pipeline in `scripts/llm/`.
 Three versioned system-prompted trader personas
 (`{{PROMPT_VERSION}}`, `{{PROMPT_HASH}}`) judge
 {{Q}} binary market scenarios; the same trio runs through {{N_MODELS_W}} local
-LLMs. On {{EVAL_MODEL_PHRASE}} ({{EVAL_SET}}), purely algebraic,
-answer-key-free evaluation {{ABSTRACT_RECOVERY}}. {{ABSTRACT_FAILURE}} The non-obvious
-result: {{ABSTRACT_DISAGREEMENT}} — so evaluability is gated by a
-**per-judge** condition (every judge must vary), not by ensemble disagreement.
-A label-free **evaluability diagnostic** predicted exactly which models the
-algebra could solve, with no answer key.
+LLMs. {{FIG4_SENTENCE}}. {{ABSTRACT_RECOVERY}}. {{ABSTRACT_FAILURE}}
+{{ABSTRACT_DISAGREEMENT}}. The label-free preliminary screen checks that every
+judge varies and every vote is parseable. Its predictions matched the solve
+outcomes in this sweep. The physical-solution audit separately checks whether
+the fitted probabilities are admissible.
 
 The Introduction and Methods situate the result against Dawid-Skene truth
 inference, weak supervision, agreement-rate estimators, LLM-as-judge work,

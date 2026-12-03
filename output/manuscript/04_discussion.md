@@ -1,10 +1,10 @@
 # Discussion {#sec:discussion}
 
-**What this shows.** On real, contemporary LLM-persona ensembles that satisfy
-the evaluability condition, purely algebraic, answer-key-free evaluation recovered per-judge accuracies closely (recovery MAE 0.012, within the 0.102 sampling-noise floor) -- including correctly identifying and quantifying a *bad* judge. That is the positive
-existence result: the NTQR logic is not only theoretically universal but
-operationally effective on real model vote matrices, while still refusing to
-solve a matrix whose judges carry no variation signal.
+**What this shows.** On the best-scoring recorded matrix, `mistral:latest`,
+purely algebraic, answer-key-free evaluation recovered per-judge accuracies closely (recovery MAE 0.012, at or below the 0.102 binomial SE reference) -- including correctly identifying and quantifying a *bad* judge. The ranking in [@tbl:recovery-ranking] reports
+how recovery error varied across the evaluable matrices. The
+constant-classifier case exposed a concrete failure of identification in the
+same sweep.
 
 **How it fits the literature.** The result is complementary to crowdsourcing,
 weak-supervision, and LLM-as-judge measurement-error methods rather than a
@@ -56,10 +56,10 @@ ensembles.
 **Limitations (and what would falsify the claims).**
 
 - **Single run, single test.** `T = 1`, `Q = 64` — a single stochastic draw at temperature 0.1. The recovery result is one sample, not a population estimate; because decoding is stochastic, repeating the sweep would now yield a distribution of recovery MAE (a fixed temperature-0 run could not). A stronger design would repeat the draw many times and report that distribution, and also vary the scenario set.
-  Decoding is fixed, but the scenario set is itself a finite sample, so
-  [@sec:recovery-result] bootstraps over it: the recovery MAE carries a 95% CI of
-  [0.000, 0.038] and 2% of resamples are
-  degenerate — the test-draw uncertainty this limitation flags, now quantified.
+  The bootstrap in [@sec:recovery-result] resamples the fixed recorded votes
+  for `mistral:latest`. Its 95% recovery-MAE interval
+  [0.000, 0.038] is conditional on the
+  1958 resamples with complete physical recovery.
 - **Recovery needs clearly-better-than-random judges.** The two-solution
   tie-break ([@sec:tie-break]) assumes the ensemble beats random;
   [@sec:tiebreak-boundary] shows it stays exact down to accuracy

@@ -243,7 +243,7 @@ vs. supervised truth. Source:
 : Full per-persona recovery table for `mistral:latest`, with the selected unsupervised branch compared to the supervised check. {#tbl:full-recovery}
 
 - **Recovery MAE** = 0.0119 over six accuracy terms
-  (close recovery, within the 0.102 sampling-noise floor).
+  (close recovery, at or below the 0.102 binomial SE reference).
 - **Recovery MAE by label**: a = 0.0132, b = 0.0106.
 - **Prevalence (label a)**: true 0.6250, recovered 0.6094, abs.
   error 0.0156.
@@ -252,7 +252,7 @@ vs. supervised truth. Source:
 
 Exact fractions (from `evaluation_*.json`): recovered prevalence =
 39/64; Optimist(b) = 19/25; Neutral = 1; Pessimist(a) =
-23/39. The recovered values are close to the supervised truth, not exact; the residual error is the finite-test recovery error reported above and remains within the 0.102 sampling-noise floor.
+23/39. The recovered values are close to the supervised truth, not exact; the residual error is the finite-test recovery error reported above and remains at or below the 0.102 binomial SE reference.
 
 ## S4 — Personas, scenarios, and authored truth {#sec:personas-scenarios}
 
