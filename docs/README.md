@@ -13,6 +13,7 @@ analysis support offline reproduction.
 | [Rendering pipeline](rendering_pipeline.md) | Generate the numbered sections, then render and validate PDF and HTML. |
 | [Manuscript authoring](manuscript_guide.md) | Edit the canonical templates, metadata, and figure references. |
 | [Architecture](architecture.md) | Trace the workflow from prompts or recorded votes through the evaluators and renderer. |
+| [Documentation assets](assets/README.md) | Locate the README diagram and manuscript figure guides. |
 | [Recovery validity](recovery_validity.md) | Interpret the physical-solution audit and artifact manifests. |
 | [Research integrity](research_integrity.md) and [claim registry](research_map.json) | Trace the evidence, citations, and inference boundaries. |
 | [Testing philosophy](testing_philosophy.md) | Understand the test layers and fixture policy. |
