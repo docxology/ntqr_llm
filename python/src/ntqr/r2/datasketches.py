@@ -536,8 +536,8 @@ class ObservedVoteCounts:
         # Construct the binary vote patterns for an ensemble
         # of this size
         self.ensemble_size = ensemble_sizes[0]
-        self.vote_patterns = itertools.product(
-            *["ab" for i in range(self.ensemble_size)]
+        self.vote_patterns = tuple(
+            itertools.product(*["ab" for i in range(self.ensemble_size)])
         )
 
         # Make sure all patterns have a non-negative count.
@@ -558,6 +558,11 @@ class ObservedVoteCounts:
         # The empty test is not allowed
         if self.test_size == 0:
             raise ValueError("The empty test is not allowed.")
+
+    @property
+    def pairs(self) -> tuple[tuple[int, int], ...]:
+        """All classifier pairs for this ensemble size."""
+        return tuple(itertools.combinations(range(self.ensemble_size), 2))
 
     def to_frequencies_exact(self) -> VoteFrequencies:
         """
@@ -613,7 +618,9 @@ class ObservedVoteCounts:
         return sum(
             [
                 vote_frequencies[votes]
-                for votes in classifier_label_votes(classifier, label)
+                for votes in classifier_label_votes(
+                    classifier, label, self.vote_patterns
+                )
             ]
         )
 
@@ -637,7 +644,9 @@ class ObservedVoteCounts:
         return sum(
             [
                 self.vote_counts[votes]
-                for votes in classifier_label_votes(classifier, label)
+                for votes in classifier_label_votes(
+                    classifier, label, self.vote_patterns
+                )
             ]
         )
 
@@ -665,7 +674,9 @@ class ObservedVoteCounts:
         return sum(
             [
                 vote_frequencies[votes]
-                for votes in classifiers_labels_votes(pair, (label, label))
+                for votes in classifiers_labels_votes(
+                    pair, (label, label), self.vote_patterns
+                )
             ]
         )
 
@@ -691,7 +702,9 @@ class ObservedVoteCounts:
         return sum(
             [
                 self.vote_counts[votes]
-                for votes in classifiers_labels_votes(pair, (label, label))
+                for votes in classifiers_labels_votes(
+                    pair, (label, label), self.vote_patterns
+                )
             ]
         )
 
@@ -734,7 +747,7 @@ class ObservedVoteCounts:
         """All the label pair frequency moments."""
         return {
             pair: self.pair_frequency_moment(pair, label)
-            for pair in trio_pairs
+            for pair in self.pairs
         }
 
     def trio_frequency_moment(self) -> sympy.Rational:

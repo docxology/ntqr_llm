@@ -5,6 +5,7 @@ from fractions import Fraction
 import pytest
 
 from ntqr.r2.datasketches import (
+    ObservedVoteCounts,
     TrioVoteCounts,
     TrioLabelVoteCounts,
     classifier_label_votes,
@@ -85,3 +86,19 @@ pair_moments = tvc.label_pairs_frequency_moments("b")
 )
 def test_pair_moment(pair_moments, pair, freq):
     assert pair_moments[pair] == freq
+
+
+#
+# Testing ObservedVoteCounts functionality
+#
+
+
+def test_observed_vote_counts_pairs_and_moments():
+    tvc = TrioLabelVoteCounts(uciadult_label_counts).to_TrioVoteCounts()
+    counts = ObservedVoteCounts(tvc.vote_counts)
+
+    assert counts.pairs == ((0, 1), (0, 2), (1, 2))
+    assert set(counts.label_pairs_frequency_moments("b")) == set(
+        counts.pairs
+    )
+    assert counts.trio_frequency_moment() == tvc.trio_frequency_moment()

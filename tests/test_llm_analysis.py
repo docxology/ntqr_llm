@@ -167,6 +167,32 @@ def test_prompt_cache_key_contains_version_and_hash():
     assert f"h{_personas.prompt_hash()}" in key
 
 
+def test_prompt_hash_tracks_scenario_text(monkeypatch):
+    client = _RaisingClient()
+    original_hash = _personas.prompt_hash()
+    original_key = analysis.cache_key(client, "optimist", "s01")
+    scenarios = [dict(scenario) for scenario in _personas.SCENARIOS]
+    scenarios[0]["text"] = scenarios[0]["text"] + " (edited)"
+
+    monkeypatch.setattr(_personas, "SCENARIOS", scenarios)
+
+    assert _personas.prompt_hash() != original_hash
+    assert analysis.cache_key(client, "optimist", "s01") != original_key
+
+
+def test_prompt_hash_tracks_repair_template(monkeypatch):
+    client = _RaisingClient()
+    original_hash = _personas.prompt_hash()
+    original_key = analysis.cache_key(client, "optimist", "s01")
+
+    monkeypatch.setattr(
+        _personas, "REPAIR_TEMPLATE", _personas.REPAIR_TEMPLATE + " (edited)"
+    )
+
+    assert _personas.prompt_hash() != original_hash
+    assert analysis.cache_key(client, "optimist", "s01") != original_key
+
+
 def test_prompt_text_is_balanced_schema_contract():
     systems = " ".join(p["system"].lower() for p in _personas.PERSONAS)
     assert "exactly one json object" in _personas.USER_TEMPLATE.lower()

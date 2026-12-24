@@ -72,7 +72,7 @@ class AnswerKeyVariables:
 
     @property
     def labels(self):
-        return self.labels
+        return self._labels
 
     @property
     def qs(self):
