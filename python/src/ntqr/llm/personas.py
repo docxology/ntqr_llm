@@ -116,8 +116,13 @@ def prompt_payload() -> dict:
             for persona in PERSONAS
         ],
         "user_template": USER_TEMPLATE,
+        "repair_template": REPAIR_TEMPLATE,
         "call_schema": CALL_SCHEMA,
         "labels": list(CALL_TO_LABEL),
+        "scenarios": [
+            {"id": scenario["id"], "text": scenario["text"]}
+            for scenario in SCENARIOS
+        ],
     }
 
 
