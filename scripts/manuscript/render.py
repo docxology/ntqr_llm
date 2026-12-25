@@ -39,6 +39,9 @@ TARGETS = {
 }
 
 _TOKEN = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+# Any surviving placeholder, regardless of case or punctuation, means a token
+# escaped resolution and must abort the render rather than reach the PDF.
+_ANY_TOKEN = re.compile(r"\{\{[^{}]*\}\}")
 
 
 def render_one(template_text: str, values: dict[str, str], stem: str) -> str:
@@ -58,7 +61,7 @@ def render_one(template_text: str, values: dict[str, str], stem: str) -> str:
             f"{stem}: template references unknown tokens: "
             f"{', '.join(sorted(missing))}"
         )
-    leftover = _TOKEN.findall(out)
+    leftover = _ANY_TOKEN.findall(out)
     if leftover:
         raise KeyError(
             f"{stem}: unresolved tokens after render: {', '.join(leftover)}"

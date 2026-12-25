@@ -1,7 +1,7 @@
 {
   "files": {
-    "output/data/manuscript_numeric_evidence.json": "105ac0404ded7b5b82520b45c6f7bfbc70cf868d3c903d6f71da7ce62fdb0753",
-    "output/data/manuscript_variables.json": "6bd2a4c93d8a9b2c305dd55bf5e433235f7cffb9e86b56bf0c916a6ae6e2f49d",
+    "output/data/manuscript_numeric_evidence.json": "9045581f764743c8952b5d71344fed3e54de014030ad2e7985a617c04fbcdf2c",
+    "output/data/manuscript_variables.json": "87842d944f36313bb52c287c5f96aa8bb6237e1cf8e1e9f17b336a94acb98c69",
     "output/figures/best_model_recovery.data.json": "d8f59c1b094a6fa422cf22dc1c848ddc8118e7105b6ea6d5d299154cd9e6d487",
     "output/figures/best_model_recovery.png": "8a54fa39e2a39c04f48a378172c0e2b4c38de82af09ff6a1a208a1e4e9074aa9",
     "output/figures/best_model_recovery.svg": "d39f94ff3cdb1ea5fc117f48870a363c5adb40ef1ee50746b328204a7a06e6d0",
@@ -56,7 +56,7 @@
     "output/figures/validation_matrix.svg": "eebdb088dd8c4b2cb26f90a96a4000a84cc295ef31cbd18791cc103ad2a55551",
     "output/manuscript/00_abstract.md": "9f2aa1a669e9e1001c624365afbe39b6e4272142c1193e67209db51a7fb34e14",
     "output/manuscript/01_introduction.md": "2f6e0a50427b64b5757600cf7c6214214afdb406581e931b13e0c8585e8053ab",
-    "output/manuscript/02_methods.md": "6b4a60ea281da08ca7550b2a43c25053e86d5370f64eb6a2ce4e402bb6193ccf",
+    "output/manuscript/02_methods.md": "5075b27cc8a3d538d5b008d97f3b54b16229d52c7321b11d3e9febf2d73f8c7f",
     "output/manuscript/03_results.md": "73a4d1d2389c49b6ca51246d98ecd8a3fcf5146d1c772ccc6cf578997fec386a",
     "output/manuscript/04_discussion.md": "a5fd67fa0ef275b45b0ef948a757dd611a6b7030cbd76af120557ec6babd2256",
     "output/manuscript/05_figure_specification.md": "aa4e991db96ca5a1c343058fde52c42a1d4593915cd23be55156b1c252824849",

@@ -75,6 +75,17 @@ def test_render_rejects_leftover_after_partial():
         assert "B" in str(exc)
 
 
+def test_render_rejects_malformed_leftover_tokens():
+    # The fail-closed leftover check must catch placeholders that the uppercase
+    # substitution regex does not match.
+    for template in ("value={{rec_mae}}", "value={{REC-MAE}}", "value={{}}"):
+        try:
+            render.render_one(template, {}, "t")
+            raise AssertionError(f"expected KeyError for {template!r}")
+        except KeyError as exc:
+            assert "unresolved" in str(exc)
+
+
 def test_values_are_all_strings():
     v = _values_or_skip()
     if v is None:

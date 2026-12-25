@@ -53,3 +53,20 @@ checks:
 - **A validation matrix** (§3.10): an offline report reads the LLM, simulation,
   bootstrap, and figure-sidecar artifacts and checks every load-bearing
   statistical claim before the manuscript is rendered.
+
+## Prompt contract and payload hash
+
+The recorded sweep publishes `prompt_version` (`v3_binary_schema`) and a short
+`prompt_hash`. The hash is the SHA-256 prefix of the canonical JSON returned by
+`ntqr.llm.personas.prompt_payload()`. The payload now includes an explicit
+`payload_schema` field so that adding or renaming a field is a visible schema
+change rather than silent hash drift.
+
+The checked-in sweep predates the `payload_schema`, `scenarios`, and
+`repair_template` fields. The hash published in `summary.json`, `votes.json`,
+and the manuscript (`4d157f84885a`) is therefore a *legacy* hash. It remains
+reproducible via `ntqr.llm.personas.legacy_prompt_payload()` and
+`legacy_prompt_hash()`, and the value is registered in `LEGACY_PROMPT_HASHES`.
+Cache lookup checks the current prompt key first and then the documented legacy
+keys, so `--refresh=false` reuses the recorded responses instead of issuing live
+model calls.

@@ -194,9 +194,11 @@ error-independent evaluation needs:
 
 Three personas form a trio, matching the three-classifier `R=2` evaluators in
 the public NTQR package documentation [@ntqr_0_9_docs]. Each persona reads the
-same scenario and returns a single JSON call. The prompt contract is versioned
-as `{{PROMPT_VERSION}}`
-(`{{PROMPT_HASH}}`) and appears verbatim in [@sec:personas-scenarios].
+same scenario and returns a single JSON call. The recorded prompt contract is
+versioned as `{{PROMPT_VERSION}}`, and the sweep carries the historical
+prompt-payload hash `{{PROMPT_HASH}}` (the legacy payload shape is reproduced by
+`ntqr.llm.personas.legacy_prompt_payload()`; see [@sec:reproducibility]). The
+prompt appears verbatim in [@sec:personas-scenarios].
 We treat the personas as instruction-following interfaces, not as human trader
 models; instruction-following behavior itself is a product of modern LLM
 alignment and fine-tuning practice [@ouyang_2022_instructgpt].
@@ -440,9 +442,12 @@ Computed from the votes alone — no answer key, no solve:
 
 ## Reproducibility {#sec:reproducibility}
 
-Everything is exact and offline-reproducible from the cached votes. The numeric
-core (`python/src/ntqr/llm/`) is pure — no I/O, no plotting — and covered by
-{{N_SCRIPT_TESTS}} unit tests that run with no network and no Ollama. The
+Everything is exact and offline-reproducible from the cached votes. The scoring
+core (`analysis.py`, `recovery_scoring.py`, `simulation.py`, `bootstrap.py`,
+and `validity_audit.py` in `python/src/ntqr/llm/`) is pure — no I/O, no
+plotting — while the visualization, artifact, and runtime-profile modules in
+the same package do plot or write files. The repository test suite contains
+{{N_SCRIPT_TESTS}} test functions that run with no network and no Ollama. The
 manuscript itself is *generated*: every number below is injected from
 `summary.json` by `scripts/manuscript/render.py`, so the prose cannot drift from
 the data. Exact commands are in [@sec:reproduction].
