@@ -200,13 +200,27 @@ def parse_call(raw: str) -> str | None:
     return parse_call_record(raw)["call"]
 
 
-def cache_key(client, persona_key: str, scenario_id: str) -> str:
-    """Prompt-versioned cache key for one model/persona/scenario cell."""
+def _cache_key_for(client, persona_key: str, scenario_id: str, prompt_hash: str) -> str:
     return (
         f"{client.backend}|{client.model}|t{client.temperature}|"
-        f"p{personas.PROMPT_VERSION}|h{personas.prompt_hash()}|"
+        f"p{personas.PROMPT_VERSION}|h{prompt_hash}|"
         f"{persona_key}|{scenario_id}"
     )
+
+
+def cache_key(client, persona_key: str, scenario_id: str) -> str:
+    """Prompt-versioned cache key for one model/persona/scenario cell."""
+    return _cache_key_for(
+        client, persona_key, scenario_id, personas.prompt_hash()
+    )
+
+
+def cache_keys(client, persona_key: str, scenario_id: str) -> list[str]:
+    """Candidate cache keys: current prompt hash, then documented legacy hashes."""
+    return [
+        _cache_key_for(client, persona_key, scenario_id, prompt_hash)
+        for prompt_hash in (personas.prompt_hash(), *personas.LEGACY_PROMPT_HASHES)
+    ]
 
 
 def normalize_cache_record(record) -> dict[str, object]:
@@ -270,9 +284,10 @@ def response_records(client, cache):
         sid = scenario["id"]
         out[sid] = {}
         for persona in personas.PERSONAS:
-            key = cache_key(client, persona["key"], sid)
-            if key in cache:
-                out[sid][persona["key"]] = normalize_cache_record(cache[key])
+            for key in cache_keys(client, persona["key"], sid):
+                if key in cache:
+                    out[sid][persona["key"]] = normalize_cache_record(cache[key])
+                    break
     return out
 
 

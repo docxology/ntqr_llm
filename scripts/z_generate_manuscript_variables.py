@@ -242,7 +242,7 @@ SECTION_FILES = {
 }
 
 HEADING_RE = re.compile(r"(?m)^# .+? \{#sec:([^}]+)\}\s*$")
-TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+TOKEN_RE = re.compile(r"\{\{[^{}]*\}\}")
 
 
 def _template_path_text(text: str) -> str:

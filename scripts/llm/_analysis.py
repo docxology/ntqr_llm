@@ -15,6 +15,7 @@ import _llm
 from ntqr.llm import personas as _personas
 from ntqr.llm.analysis import (
     cache_key,
+    cache_keys,
     normalize_cache_record,
     parse_call_record,
 )
@@ -91,10 +92,15 @@ def collect_votes(
         for persona in _personas.PERSONAS:
             key = cache_key(client, persona["key"], scenario["id"])
             record = None
-            if not refresh and key in cache:
-                cached = normalize_cache_record(cache[key])
-                if cached["parse_method"] != "unavailable":
-                    record = cached
+            if not refresh:
+                for candidate in cache_keys(
+                    client, persona["key"], scenario["id"]
+                ):
+                    if candidate in cache:
+                        cached = normalize_cache_record(cache[candidate])
+                        if cached["parse_method"] != "unavailable":
+                            record = cached
+                            break
             if record is not None:
                 call = record["call"]
                 cell_unparsed = bool(record["unparsed"])

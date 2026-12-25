@@ -31,6 +31,21 @@ LABEL_TO_CALL = {"a": "bullish", "b": "bearish"}
 # without deleting or refreshing the older stochastic cache.
 PROMPT_VERSION = "v3_binary_schema"
 
+# Version of the payload shape hashed by ``prompt_hash()``. Bump this whenever
+# a field is added, removed, or renamed so a shape change is an explicit
+# contract change instead of silent hash drift.
+PROMPT_PAYLOAD_SCHEMA = "v2"
+
+# Hashes recorded by earlier sweeps whose payload shape predated the current
+# schema. ``legacy_prompt_hash()`` reproduces each one from
+# ``legacy_prompt_payload()`` so recorded artifacts stay verifiable.
+LEGACY_PROMPT_HASHES: dict[str, str] = {
+    "4d157f84885a": (
+        "pre-v2 payload: version, personas, user_template, call_schema, "
+        "labels (no scenarios, repair_template, or payload_schema)"
+    ),
+}
+
 CALL_SCHEMA = {
     "type": "object",
     "properties": {
@@ -103,18 +118,23 @@ REPAIR_TEMPLATE = (
 )
 
 
+def _persona_contract() -> list[dict]:
+    return [
+        {
+            "key": persona["key"],
+            "name": persona["name"],
+            "system": persona["system"],
+        }
+        for persona in PERSONAS
+    ]
+
+
 def prompt_payload() -> dict:
     """Stable prompt payload included in summaries and cache keys."""
     return {
+        "payload_schema": PROMPT_PAYLOAD_SCHEMA,
         "version": PROMPT_VERSION,
-        "personas": [
-            {
-                "key": persona["key"],
-                "name": persona["name"],
-                "system": persona["system"],
-            }
-            for persona in PERSONAS
-        ],
+        "personas": _persona_contract(),
         "user_template": USER_TEMPLATE,
         "repair_template": REPAIR_TEMPLATE,
         "call_schema": CALL_SCHEMA,
@@ -126,12 +146,35 @@ def prompt_payload() -> dict:
     }
 
 
+def legacy_prompt_payload() -> dict:
+    """The pre-``payload_schema`` payload recorded by earlier sweeps."""
+    return {
+        "version": PROMPT_VERSION,
+        "personas": _persona_contract(),
+        "user_template": USER_TEMPLATE,
+        "call_schema": CALL_SCHEMA,
+        "labels": list(CALL_TO_LABEL),
+    }
+
+
+def _payload_hash(payload: dict) -> str:
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:12]
+
+
 def prompt_hash() -> str:
     """Short stable hash of the exact prompt contract."""
-    payload = json.dumps(
-        prompt_payload(), sort_keys=True, separators=(",", ":")
-    )
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+    return _payload_hash(prompt_payload())
+
+
+def legacy_prompt_hash() -> str:
+    """Hash of the documented pre-``payload_schema`` payload shape."""
+    return _payload_hash(legacy_prompt_payload())
+
+
+def is_known_prompt_hash(value: str) -> bool:
+    """True when ``value`` is the current hash or a documented legacy hash."""
+    return value == prompt_hash() or value in LEGACY_PROMPT_HASHES
 
 
 # Each scenario has a defensible directional call given only the stated facts.

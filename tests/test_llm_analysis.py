@@ -167,6 +167,61 @@ def test_prompt_cache_key_contains_version_and_hash():
     assert f"h{_personas.prompt_hash()}" in key
 
 
+def test_legacy_prompt_hash_is_reproducible():
+    assert _personas.legacy_prompt_hash() in _personas.LEGACY_PROMPT_HASHES
+
+
+def test_prompt_payload_carries_schema_version():
+    payload = _personas.prompt_payload()
+    assert payload["payload_schema"] == _personas.PROMPT_PAYLOAD_SCHEMA
+    assert "payload_schema" not in _personas.legacy_prompt_payload()
+    assert _personas.prompt_hash() != _personas.legacy_prompt_hash()
+
+
+def test_recorded_summary_prompt_hash_is_current_or_documented_legacy():
+    import json
+
+    summary_path = (
+        SCRIPTS.parent
+        / "outputs"
+        / "llm"
+        / "multi_llm_personas_evaluation"
+        / "summary.json"
+    )
+    if not summary_path.exists():
+        print("[SKIP] no summary.json — run the sweep first")
+        return
+    recorded = json.loads(summary_path.read_text())["result"]["prompt_hash"]
+    assert _personas.is_known_prompt_hash(recorded)
+    if recorded != _personas.prompt_hash():
+        assert recorded in _personas.LEGACY_PROMPT_HASHES
+
+
+def test_collect_votes_reuses_legacy_cache_without_live_calls():
+    client = _RaisingClient()
+    cells = [
+        (scenario["id"], persona["key"])
+        for scenario in _personas.SCENARIOS
+        for persona in _personas.PERSONAS
+    ]
+    legacy_hash = next(iter(_personas.LEGACY_PROMPT_HASHES))
+    cache = {
+        (
+            f"{client.backend}|{client.model}|t{client.temperature}|"
+            f"p{_personas.PROMPT_VERSION}|h{legacy_hash}|"
+            f"{persona_key}|{scenario_id}"
+        ): {"call": "bullish", "unparsed": False}
+        for scenario_id, persona_key in cells
+    }
+    assert analysis.cache_keys(client, "optimist", "s01")[1] in cache
+
+    votes, unparsed, _ = _analysis.collect_votes(client, cache, refresh=False)
+
+    assert unparsed == 0
+    assert votes[cells[0][0]][cells[0][1]] == "bullish"
+
+
+
 def test_prompt_hash_tracks_scenario_text(monkeypatch):
     client = _RaisingClient()
     original_hash = _personas.prompt_hash()
