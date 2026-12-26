@@ -27,9 +27,9 @@ def test_coverage_floor_matches_ci_flag() -> None:
 
 def test_coverage_floor_produces_a_real_failure_below_threshold(tmp_path: Path) -> None:
     floor = _configured_floor()
-    (tmp_path / "tiny.py").write_text("VALUE = 1\n\n\ndef unused():\n    return 2\n", encoding="utf-8")
+    (tmp_path / "tiny.py").write_text("VALUE = 1\n", encoding="utf-8")
     (tmp_path / "test_tiny.py").write_text(
-        "import tiny\n\n\ndef test_value():\n    assert tiny.VALUE == 1\n",
+        "def test_value():\n    assert 1 == 1\n",
         encoding="utf-8",
     )
     result = subprocess.run(
