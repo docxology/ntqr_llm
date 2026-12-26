@@ -131,8 +131,7 @@ Additional rules:
   and version; DOIs MUST NOT be invented.
 - `AGENTS.md` MUST prohibit secrets in tracked files, force-pushes, moving
   tags, bypassing failing gates, and hand-editing generated artifacts.
-- Repositories MUST NOT retain machine-local absolute paths (`/Users/<name>/`,
-  `/home/<name>/`) in tracked public outputs.
+- Repositories MUST NOT retain machine-local home-directory absolute paths in tracked public outputs.
 
 ## 9. Relationship to `docxology/template`
 
