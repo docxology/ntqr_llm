@@ -296,7 +296,7 @@ core (`analysis.py`, `recovery_scoring.py`, `simulation.py`, `bootstrap.py`,
 and `validity_audit.py` in `python/src/ntqr/llm/`) is pure — no I/O, no
 plotting — while the visualization, artifact, and runtime-profile modules in
 the same package do plot or write files. The repository test suite contains
-159 test functions that run with no network and no Ollama. The
+161 test functions that run with no network and no Ollama. The
 manuscript itself is *generated*: every number below is injected from
 `summary.json` by `scripts/manuscript/render.py`, so the prose cannot drift from
 the data. Exact commands are in [@sec:reproduction].
