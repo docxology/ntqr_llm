@@ -35,3 +35,11 @@ The recorded observations, synthetic studies, bootstrap results, and
 publication files remain distinct from this replay. See [research integrity](research_integrity.md)
 to redraw figures from the recorded summaries and [configuration](configuration.md)
 for the separate live collection operation.
+
+## Repository-standard compliance check
+
+With the docxology public reference standard checkout available:
+
+```bash
+python scripts/check_compliance.py --root .
+```

@@ -470,7 +470,7 @@ def test_public_docs_do_not_leak_private_paths_or_repo_slug():
     public_docs = [
         repo / "README.md",
         repo / "docs" / "README.md",
-        repo / "docs" / "VERIFICATION.md",
+        repo / "docs" / "verification.md",
         repo / "docs" / "manuscript" / "config.yaml",
         repo / "CITATION.cff",
         repo / ".zenodo.json",

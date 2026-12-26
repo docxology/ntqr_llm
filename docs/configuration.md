@@ -18,7 +18,7 @@ The multi-model runner discovers available models before it reads the prompt
 cache. Starting it with the default `refresh=false` can still call Ollama to
 fill cache misses. A live run creates new observations and may replace
 analysis outputs, so use a separate checkout when collecting new data.
-Use the [offline verification procedure](VERIFICATION.md) to check the
+Use the [offline verification procedure](verification.md) to check the
 recorded study with no model server.
 
 For an explicitly planned live collection, install the requested Ollama model

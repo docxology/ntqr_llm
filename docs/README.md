@@ -8,7 +8,7 @@ analysis support offline reproduction.
 |---|---|
 | [Study overview](study.md) | Understand the research question, results, and empirical limits. |
 | [Manuscript and supplement](manuscript/README.md) | Read the full study, derivations, and results. |
-| [Setup and verification](VERIFICATION.md) | Install the locked environment and audit the recorded votes without Ollama. |
+| [Setup and verification](verification.md) | Install the locked environment and audit the recorded votes without Ollama. |
 | [Experiment configuration](configuration.md) | Find the persona, scenario, model, and collection settings. |
 | [Rendering pipeline](rendering_pipeline.md) | Generate the numbered sections, then render and validate PDF and HTML. |
 | [Manuscript authoring](manuscript_guide.md) | Edit the canonical templates, metadata, and figure references. |
