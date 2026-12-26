@@ -30,6 +30,18 @@ fixtures — no Ollama, no mock needed. `tests/test_manuscript_render.py` render
 the real templates against real values and asserts the determinism contract
 (unknown / leftover tokens raise).
 
+## Coverage floor
+
+The repository's intended coverage floor is **66%** line+branch over the
+declared coverage sources (`scripts` and `python/src/ntqr`). It is recorded in
+`pyproject.toml` (`[tool.coverage.report] fail_under = 66`) and enforced
+explicitly in `.github/workflows/tests.yml` with `--cov-fail-under=66`; the
+floor stays at 66 because the vendored NTQR algebra and some CLI/orchestrator
+scripts are not all exercised by the unit suite, while the current suite sits
+slightly above the gate. `tests/test_coverage_floor.py` binds the configured
+floor to the CI flag and runs a real subprocess negative control proving the
+pytest-cov floor fails when coverage is below the threshold.
+
 ## No fabricated data
 
 This is the project's defining rule and it is enforced in the collection code,
