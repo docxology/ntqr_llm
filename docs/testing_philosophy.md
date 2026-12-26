@@ -86,4 +86,4 @@ longer matches the artifacts fails the build.
    `scripts/llm`, `scripts/manuscript`) — no package install needed.
 2. Use real data: real vote fixtures, real JSON artifacts, the real renderer.
 3. If you add a manuscript token, assert it exists in `compute_values()` output.
-4. Re-run the [verification routine](VERIFICATION.md) and update counts if needed.
+4. Re-run the [verification routine](verification.md) and update counts if needed.

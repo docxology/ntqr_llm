@@ -114,7 +114,7 @@ machine-readable.
 `pyproject.toml` declares an **empty package set**: this is a research harness
 run from `scripts/`, not an importable distribution. Run everything with
 `.venv/bin/python` directly (the vendored `ntqr` is the only editable install).
-See [VERIFICATION.md](VERIFICATION.md).
+See [verification.md](verification.md).
 
 
 ## Composable publication and evidence layer
