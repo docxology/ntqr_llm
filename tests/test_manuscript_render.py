@@ -11,10 +11,15 @@ pytest *and* standalone:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+import tomllib
+from datetime import date
 from pathlib import Path
+
+import yaml
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS / "manuscript"))
@@ -420,10 +425,10 @@ def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
         assert key in preamble
     assert "allcolors=blue" not in preamble
     assert 'geometry: "margin=0.58in"' in config
-    # Post-publication: real Zenodo DOIs are wired in (concept on the PDF cover,
-    # version for the v1.0.0 record). Guard against regressions to empty/placeholder.
-    assert 'doi: "10.5281/zenodo.20498699"' in config
-    assert 'version_doi: "10.5281/zenodo.20498700"' in config
+    # Only the archived cover carries the published identifiers.
+    archived = (repo / "docs/releases/v1.0.0/config.yaml").read_text()
+    assert 'doi: "10.5281/zenodo.20498699"' in archived
+    assert 'version_doi: "10.5281/zenodo.20498700"' in archived
     assert 'doi: ""' not in config
     assert "zenodo.1000001" not in config  # no dry-run placeholder DOI
     assert 'github_repository: "docxology/ntqr_llm"' in config
@@ -433,9 +438,15 @@ def test_pdf_style_uses_red_links_tight_margins_and_no_placeholder_doi():
 
 def test_public_release_metadata_files_match_config():
     repo = SCRIPTS.parent
-    citation = repo / "CITATION.cff"
-    zenodo = repo / ".zenodo.json"
-    codemeta = repo / "codemeta.json"
+    release = repo / "docs/releases/v1.0.0"
+    _check_development_metadata(repo, release)
+    _check_archived_metadata(repo, release)
+
+
+def _check_archived_metadata(repo: Path, release: Path):
+    citation = release / "CITATION.cff"
+    zenodo = release / "zenodo.json"
+    codemeta = release / "codemeta.json"
     for path in (
         citation,
         zenodo,
@@ -458,11 +469,68 @@ def test_public_release_metadata_files_match_config():
         "https://github.com/docxology/ntqr_llm"
     )
     # Sidecars must carry the published concept DOI and agree with config.yaml.
-    config_text = (repo / "docs" / "manuscript" / "config.yaml").read_text()
+    config_text = (release / "config.yaml").read_text()
     concept_doi = "10.5281/zenodo.20498699"
     assert f'doi: "{concept_doi}"' in config_text
     assert f'doi: "{concept_doi}"' in citation_text
     assert codemeta_json["identifier"] == f"https://doi.org/{concept_doi}"
+
+
+def _check_development_metadata(repo: Path, release: Path):
+    project = tomllib.loads((repo / "pyproject.toml").read_text())["project"]
+    version = project["version"]
+    day = version.split(".")[:3]
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
+    date(*map(int, day))
+    assert project["name"] == "ntqr-llm-personas"
+    lock = tomllib.loads((repo / "uv.lock").read_text())
+    packages = {row["name"]: row for row in lock["package"]}
+    assert packages[project["name"]]["version"] == version
+    assert packages["ntqr"]["source"] == {"editable": "python"}
+    assert "ntqr==0.9" in project["dependencies"]
+    assert f"## [{version}] (planned)" in (repo / "CHANGELOG.md").read_text()
+
+    config = yaml.safe_load((repo / "docs/manuscript/config.yaml").read_text())
+    cff = yaml.safe_load((repo / "CITATION.cff").read_text())
+    meta = json.loads((repo / "codemeta.json").read_text())
+    zenodo = json.loads((repo / ".zenodo.json").read_text())
+    assert config["paper"]["version"] == cff["version"] == version
+    assert meta["version"] == zenodo["version"] == version
+    assert zenodo["license"] == "Apache-2.0"
+    assert meta["codeRepository"] == cff["repository-code"] == (
+        "https://github.com/docxology/ntqr_llm"
+    )
+    assert cff["title"] == config["paper"]["title"] == meta["name"] == zenodo["title"]
+    assert config["publication"]["release_status"] == "unreleased"
+    assert {"doi", "version_doi", "version_record"}.isdisjoint(config["publication"])
+    assert {"doi", "date-released", "identifiers"}.isdisjoint(cff)
+    assert {"identifier", "datePublished"}.isdisjoint(meta)
+
+    bridge = (release / "bridge-config.yaml").read_bytes()
+    assert bridge == (
+        b"# Generated manuscript ordering\n" + (release / "config.yaml").read_bytes()
+    )
+    manifest = json.loads((release / "render-manifest.json").read_text())
+    assert manifest["files"]["output/manuscript/config.yaml"] == (
+        hashlib.sha256(bridge).hexdigest()
+    )
+    published = yaml.safe_load((release / "CITATION.cff").read_text())
+    paper = yaml.safe_load((release / "config.yaml").read_text())
+    record = paper["publication"]
+    assert published["version"] == paper["paper"]["version"] == "1.0.0"
+    assert published["date-released"] == paper["paper"]["date"] == "2026-06-01"
+    assert published["doi"] == record["doi"] == "10.5281/zenodo.20498699"
+    assert record["version_doi"] == "10.5281/zenodo.20498700"
+    assert record["version_record"] == "https://zenodo.org/records/20498700"
+    assert {row["value"] for row in published["identifiers"]} == {
+        record["doi"],
+        record["version_doi"],
+    }
+    prior = cff["references"][0]
+    assert prior["version"] == meta["citation"]["version"] == published["version"]
+    assert prior["doi"] == record["version_doi"]
+    assert meta["citation"]["identifier"] == f"https://doi.org/{prior['doi']}"
+    assert prior["url"] == meta["citation"]["url"] == f"https://doi.org/{record['doi']}"
 
 
 def test_public_docs_do_not_leak_private_paths_or_repo_slug():

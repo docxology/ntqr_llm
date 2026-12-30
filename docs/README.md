@@ -17,6 +17,7 @@ analysis support offline reproduction.
 | [Recovery validity](recovery_validity.md) | Interpret the physical-solution audit and artifact manifests. |
 | [Research integrity](research_integrity.md) and [claim registry](research_map.json) | Trace the evidence, citations, and inference boundaries. |
 | [Testing philosophy](testing_philosophy.md) | Understand the test layers and fixture policy. |
+| [Versions and releases](guides/versioning-and-releases.md) | Distinguish the development version from the archived v1.0.0 study. |
 | [NTQR 0.9 migration](ntqr09.md) | Check vendored source provenance and local changes. |
 | [Runtime profiling](runtime_profiling.md) | Run bounded profiles and interpret the archived benchmark receipts. |
 | [Essays](essays/README.md) | Read the conceptual background. |
