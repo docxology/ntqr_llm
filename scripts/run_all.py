@@ -2,8 +2,8 @@
 
 Each orchestrator is a standalone, runnable module under a category folder
 (``scripts/ntqr/``, ``scripts/baselines/``, ``scripts/llm/``, ...). Categories
-are **auto-discovered** -- any subfolder of ``scripts/`` holding ``*.py`` files
-is a category, so adding a new method module needs no edit here. Orchestrators
+are **auto-discovered** from method folders with a non-private Python file.
+Adding a new method module needs no edit here. Orchestrators
 are loaded by file path (so the ``scripts/ntqr/`` folder name does not clash
 with the installed ``ntqr`` package) and each ``main()`` is called in turn.
 
@@ -49,7 +49,7 @@ def discover_categories() -> list[str]:
         if p.is_dir()
         and p.name not in _NOT_CATEGORIES
         and not p.name.startswith(".")
-        and any(p.glob("*.py"))
+        and discover([p.name])
     )
 
 
@@ -59,7 +59,9 @@ def discover(categories: list[str]) -> list[Path]:
         cat_dir = SCRIPTS_DIR / category
         files.extend(
             sorted(
-                p for p in cat_dir.glob("*.py") if not p.name.startswith("_")
+                p
+                for p in cat_dir.glob("*.py")
+                if p.is_file() and not p.name.startswith("_")
             )
         )
     return files
@@ -106,6 +108,13 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def select_categories(args: argparse.Namespace) -> list[str]:
     available = discover_categories()
+    requested = set(args.only) | set(args.include)
+    unknown = sorted(requested.difference(available))
+    if unknown:
+        raise ValueError(
+            f"unknown categories: {', '.join(unknown)} "
+            f"(available: {', '.join(available) or 'none'})"
+        )
     if args.only:
         return [c for c in available if c in set(args.only)]
     if args.all:
@@ -118,9 +127,13 @@ def select_categories(args: argparse.Namespace) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        categories = select_categories(args)
+    except ValueError as exc:
+        print(f"run_all: {exc}", file=sys.stderr)
+        return 2
     _common.ensure_ntqr_importable()
 
-    categories = select_categories(args)
     results: list[tuple[str, str, str]] = []  # (label, status, detail)
     for path in discover(categories):
         label = f"{path.parent.name}/{path.name}"

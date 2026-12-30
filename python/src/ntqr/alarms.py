@@ -329,7 +329,8 @@ class GradeSafetySpecification:
         Parameters
         ----------
         factors: list of int
-            Label accuracy is required to be better than Q_label/factor.
+            Alternative grade thresholds. At least one factor times the
+            total number correct must strictly exceed the test size.
 
         Returns
         -------
@@ -340,8 +341,7 @@ class GradeSafetySpecification:
         self.factors = factors
 
     def is_satisfied(self, qs: list[int], correct_responses: Sequence[int]):
-        """Checks that list of label accuracies satisfy the
-        safety specification.
+        """Check whether the overall grade passes any configured threshold.
 
         Parameters
         ----------
@@ -355,8 +355,8 @@ class GradeSafetySpecification:
         Boolean
         """
         Q = sum(qs)
-        grade_test = self.factor * sum(correct_responses) - Q > 0
-        return grade_test
+        total_correct = sum(correct_responses)
+        return any(factor * total_correct > Q for factor in self.factors)
 
     def pair_safe_evaluations_at_qs(self, qs):
         """All pair evaluations satisfying safety spec at given qs."""

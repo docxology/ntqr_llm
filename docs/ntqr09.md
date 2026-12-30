@@ -48,10 +48,17 @@ Q by default (binary 30, ternary 6). Its ternary default is Q=3; explicitly
 raising max_q acknowledges the expensive enumeration. It continues using the
 original algebra, without claiming an LP speedup.
 
+For `GradeSafetySpecification`, the grade passes when at least one configured
+factor times the total correct count exceeds the number of questions. An
+empty list of factors cannot pass.
+
 The persona-disagreement function no longer shadows its imported persona module.
 Manuscript hydration preserves README/AGENTS guides in generated directories.
 
 ## Verify
+
+The refresh driver checks every `--only` and `--include` name before starting.
+Unknown categories and folders with only private helpers produce exit status 2.
 
 ```bash
 uv sync --locked --extra dev
