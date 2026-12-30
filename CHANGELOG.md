@@ -6,6 +6,11 @@ All notable changes to `compliance-ntqr_llm` are documented here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- Grade safety checks evaluate the configured factors, including pair filtering.
+- The refresh driver rejects unknown `--only` and `--include` categories before running any scripts.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added
