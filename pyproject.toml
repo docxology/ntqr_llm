@@ -1,6 +1,6 @@
 [project]
 name = "ntqr-llm-personas"
-version = "1.0.0"
+version = "2026.12.29"
 description = "Algebraic (NTQR) evaluation of LLM trader-persona ensembles: recovering per-judge accuracies from unlabeled votes, and a label-free evaluability diagnostic."
 readme = "README.md"
 requires-python = ">=3.12"

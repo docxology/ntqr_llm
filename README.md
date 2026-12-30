@@ -31,8 +31,10 @@ votes.
 
 ## Cite
 
-Archived on Zenodo — cite the **concept DOI** (always resolves to the latest
-version): [`10.5281/zenodo.20498699`](https://doi.org/10.5281/zenodo.20498699).
+For development work, cite the commit used and the planned version `2026.12.29`.
+The [published metadata](docs/releases/v1.0.0/CITATION.cff) and the example
+below describe v1.0.0. The **concept DOI** resolves to the latest published
+version at [`10.5281/zenodo.20498699`](https://doi.org/10.5281/zenodo.20498699).
 The v1.0.0 record is [`10.5281/zenodo.20498700`](https://doi.org/10.5281/zenodo.20498700).
 Machine-readable metadata lives in [`CITATION.cff`](CITATION.cff),
 [`.zenodo.json`](.zenodo.json), and [`codemeta.json`](codemeta.json).
